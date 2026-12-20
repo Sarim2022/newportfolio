@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Ask Me Anything</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="top-area">
+    <img class="profile-icon" src="userprofile.png" alt="Sarim's profile picture" />
+  </header>
+
+  <div class="welcome" id="welcome">
+    <p class="welcome-title">Hii , this is <span class="welcome-name">sarim</span></p>
+    <p class="welcome-subtitle">built by sarim's own two hands, ask anything 🤌</p>
+  </div>
+
+  <main class="app-layout">
+    <div class="chat-area" id="chat" role="log" aria-label="Conversation" aria-live="polite"></div>
+    <div class="bottom-area">
+      <div class="suggestions" id="suggestions"></div>
+
+      <form class="searchbar" id="askForm">
+        <input type="text" id="userInput" placeholder="ask me the hard questions !" autocomplete="off" maxlength="500" enterkeyhint="send" aria-label="Your question" />
+        <button type="button" class="new-chat" id="newChat" aria-label="New chat" title="New chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <div class="cheers-layer" id="cheersLayer" aria-hidden="true"></div>
+
+  <script>
+    const suggestionsEl = document.getElementById("suggestions");
+    const inputEl = document.getElementById("userInput");
+    const formEl = document.getElementById("askForm");
+    const chatEl = document.getElementById("chat");
+    const newChatBtn = document.getElementById("newChat");
+    const welcomeEl = document.getElementById("welcome");
+    const cheersLayer = document.getElementById("cheersLayer");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let busy = false;
+
+    // Keep fixed controls inside the visible viewport as the keyboard opens.
+    if (window.visualViewport) {
+      const viewport = window.visualViewport;
+      const root = document.documentElement;
+      let viewportFrame = 0;
+      function syncViewport() {
+        if (viewportFrame) return;
+        viewportFrame = requestAnimationFrame(() => {
+          viewportFrame = 0;
+          const nearBottom = chatEl.scrollHeight - chatEl.clientHeight - chatEl.scrollTop < 48;
+          root.style.setProperty("--viewport-height", `${viewport.height}px`);
+          root.style.setProperty("--viewport-top", `${viewport.offsetTop}px`);
+          if (nearBottom) chatEl.scrollTop = chatEl.scrollHeight;
+        });
+      }
+      viewport.addEventListener("resize", syncViewport);
+      viewport.addEventListener("scroll", syncViewport);
+      window.addEventListener("resize", syncViewport);
+      syncViewport();
+    }
+
+    function celebrateReply() {
+      if (reducedMotion.matches) return;
+      const emojis = ["🥂", "🎉", "🍻", "✨", "🎊"];
+      const count = 24 + Math.floor(Math.random() * 9);
+      const particles = [];
+      for (let i = 0; i < count; i++) {
+        const particle = document.createElement("span");
+        particle.className = "cheers-particle";
+        particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        particle.style.setProperty("--x", `${(i + Math.random()) / count * 100}%`);
+        particle.style.setProperty("--size", `${18 + Math.random() * 12}px`);
+        particle.style.setProperty("--drift", `${Math.random() * 80 - 40}px`);
+        particle.style.setProperty("--rot", `${Math.random() * 50 - 25}deg`);
+        particle.style.setProperty("--dur", `${1.6 + Math.random() * 1}s`);
+        particle.style.setProperty("--delay", `${Math.random() * 300}ms`);
+        particle.addEventListener("animationend", () => particle.remove(), { once: true });
+        particles.push(particle);
+        cheersLayer.appendChild(particle);
+      }
+      // Clean up even if animations are interrupted or disabled mid-flight.
+      setTimeout(() => particles.forEach(particle => particle.remove()), 3100);
+    }
+
+    chatEl.addEventListener("scroll", () => {
+      chatEl.classList.toggle("is-scrolled", chatEl.scrollTop > 0);
+    });
+
+    // Touch scrolling is native. Add dragging for mouse users as well.
+    let mouseStart = null;
+    let startScroll = 0;
+    let dragged = false;
+
+    suggestionsEl.addEventListener("mousedown", event => {
+      if (event.button !== 0) return;
+      mouseStart = event.clientX;
+      startScroll = suggestionsEl.scrollLeft;
+      dragged = false;
+    });
+
+    window.addEventListener("mousemove", event => {
+      if (mouseStart === null) return;
+      const distance = event.clientX - mouseStart;
+      if (!dragged && Math.abs(distance) < 5) return;
+      dragged = true;
+      suggestionsEl.classList.add("is-dragging");
+      suggestionsEl.scrollLeft = startScroll - distance;
+      event.preventDefault();
+    });
+
+    function stopMouseDrag() {
+      mouseStart = null;
+      suggestionsEl.classList.remove("is-dragging");
+    }
+
+    window.addEventListener("mouseup", stopMouseDrag);
+    window.addEventListener("blur", stopMouseDrag);
+    suggestionsEl.addEventListener("click", event => {
+      if (dragged && event.detail > 0) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      dragged = false;
+    }, true);
+
+    function renderSuggestions(questions) {
+      suggestionsEl.innerHTML = "";
+
+      questions.forEach(question => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "suggestion-card";
+        card.innerHTML = `
+          <span class="card-icon" aria-hidden="true"></span>
+          <span class="card-text"></span>
+        `;
+        card.querySelector(".card-text").textContent = question;
+
+        card.addEventListener("click", () => {
+          askQuestion(question);
+        });
+
+        suggestionsEl.appendChild(card);
+      });
+    }
+
+    function addBubble(text, type) {
+      const bubble = document.createElement("div");
+      bubble.className = `chat-bubble ${type}`;
+      bubble.textContent = text;
+      chatEl.appendChild(bubble);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return bubble;
+    }
+
+    function addThinkingBubble() {
+      const bubble = addBubble("", "bot-bubble thinking");
+      const dots = document.createElement("span");
+      dots.className = "thinking-dots";
+      dots.setAttribute("role", "status");
+      dots.setAttribute("aria-label", "Generating reply");
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement("span");
+        dot.setAttribute("aria-hidden", "true");
+        dots.appendChild(dot);
+      }
+      bubble.append(dots);
+      return bubble;
+    }
+
+    async function copyLink(url) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+        return;
+      }
+      const field = document.createElement("textarea");
+      field.value = url;
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("Copy failed");
+    }
+
+    function renderBotReply(bubble, text) {
+      bubble.replaceChildren();
+      if (/^\s*I (?:don't|don’t|do not) have (?:that|this|the) (?:detail|information|info)\b/i.test(text)) {
+        text = "Brooo 😭 I'm Sarim's AI, not his personal diary! Even I have limits. Try asking me something about his skills, projects or career instead. 😂";
+      }
+      const pattern = /https?:\/\/[^\s<>"']+/g;
+      let end = 0;
+      for (const match of text.matchAll(pattern)) {
+        const url = match[0].replace(/[.,!?;:)\]}]+$/, "");
+        if (!url) continue;
+        bubble.append(document.createTextNode(text.slice(end, match.index)));
+        const link = document.createElement("a");
+        link.href = url;
+        link.textContent = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "copy-link";
+        copy.textContent = "Copy link";
+        copy.addEventListener("click", async () => {
+          try {
+            await copyLink(url);
+            copy.textContent = "Copied!";
+          } catch {
+            copy.textContent = "Copy failed";
+          }
+          setTimeout(() => { copy.textContent = "Copy link"; }, 1800);
+        });
+        bubble.append(link, copy);
+        end = match.index + url.length;
+      }
+      bubble.append(document.createTextNode(text.slice(end)));
+      celebrateReply();
+    }
+
+    function setBusy(value) {
+      busy = value;
+      inputEl.disabled = value;
+      newChatBtn.disabled = value;
+    }
+
+    async function askQuestion(value) {
+      const question = value.trim();
+      if (busy || !question || question.length > 500) return;
+      inputEl.blur();
+      setBusy(true);
+      inputEl.value = "";
+      suggestionsEl.hidden = true;
+      welcomeEl.hidden = true;
+      addBubble(question, "user-bubble");
+      const thinking = addThinkingBubble();
+      try {
+        const response = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.answer) throw new Error("Request failed");
+        renderBotReply(thinking, data.answer);
+      } catch {
+        thinking.textContent = "Sorry, I couldn't get an answer right now. Please try again.";
+      } finally {
+        thinking.classList.remove("thinking");
+        setBusy(false);
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+    }
+
+    formEl.addEventListener("submit", event => {
+      event.preventDefault();
+      askQuestion(inputEl.value);
+    });
+
+    newChatBtn.addEventListener("click", () => {
+      if (busy) return;
+      chatEl.replaceChildren();
+      chatEl.classList.remove("is-scrolled");
+      suggestionsEl.hidden = false;
+      welcomeEl.hidden = false;
+      suggestionsEl.scrollLeft = 0;
+      inputEl.value = "";
+    });
+
+    fetch("/api/prefilled")
+      .then(res => {
+        if (!res.ok) throw new Error("Could not load suggestions");
+        return res.json();
+      })
+      .then(renderSuggestions)
+      .catch(() => {});
+  </script>
+
+</body>
+</html>
