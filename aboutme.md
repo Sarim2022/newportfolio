@@ -15,11 +15,13 @@ Resume :  https://drive.google.com/file/d/1OyRta4LU57iGfQLNJR0_FUgukd0fhpn7/view
 LeetCode : https://leetcode.com/u/Sarimhasan2022/
 
 
-TECHNICAL SKILLS
-- Languages: Java, Kotlin, Python, SQL
-- Android: Jetpack Compose, XML, MVVM
-- AI Toolkit: Cursor & Claude
-- Core CS: Data Structures & Algorithms, OOPs, Firebase
+Technical Skills
+- **Languages:** Kotlin, Java, Python, SQL
+- **Android Development:** Android SDK, Jetpack Compose, XML, MVVM, MVI, Clean Architecture, Coroutines, Flow, Hilt, Retrofit, Room, Navigation Component, Firebase, Android Security, Performance Optimization
+- **Backend & Databases:** Spring Boot, REST APIs, Spring Security, JPA/Hibernate, PostgreSQL, MySQL, JSON Parsing
+- **AI & Development:** Prompt Engineering, LLM API Integration, RAG Basics, AI Agents, Cursor, Claude
+- **Core CS:** Data Structures & Algorithms, Object-Oriented Programming, DBMS, Operating Systems, Computer Networks, System Design Basics
+- **Tools & DevOps:** Git, GitHub, Android Studio, Postman, Gradle, Docker, CI/CD
 
 EXPERIENCE
 Android Developer Internship | July 2025 – August 2026
