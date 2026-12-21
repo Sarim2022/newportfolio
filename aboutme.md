@@ -11,7 +11,7 @@ github : https://github.com/Sarim2022
 twitter :  https://x.com/sarimdwf
 instagram :  https://www.instagram.com/sarim68010
 portfolio : https://sarim2022.github.io/WorkPortfolio/
-Resume :  https://drive.google.com/file/d/1OyRta4LU57iGfQLNJR0_FUgukd0fhpn7/view?pli=1
+Resume :  https://drive.google.com/file/d/1xiI6n8FcQpst8p9dEMJUOJ5hSetssOni/view?usp=drivesdk
 LeetCode : https://leetcode.com/u/Sarimhasan2022/
 
 
